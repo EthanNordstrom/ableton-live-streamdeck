@@ -16,3 +16,8 @@ button { margin-top: 6px; background: #3d3d3d; color: #e8e8e8; border: 1px solid
   padding: 3px 10px; font: inherit; cursor: pointer; }
 button:hover { border-color: #ffa600; }
 .status button { display: block; }
+.update { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px;
+  padding: 7px 8px; border-radius: 4px; background: #3a2a0e; border: 1px solid #a8741a; color: #ffd58a; }
+.update .muted { color: #c9a464; }
+.update button { margin: 0; flex: 0 0 auto; background: #ffb224; color: #141518; border-color: #ffb224; font-weight: 600; }
+.update button:hover { border-color: #fff; }

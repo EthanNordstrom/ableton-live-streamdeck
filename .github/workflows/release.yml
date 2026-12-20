@@ -33,6 +33,7 @@ jobs:
           cache: npm
           cache-dependency-path: plugin/package-lock.json
       - run: python -m unittest discover -s tests
+      - run: node --test tests/updates.test.mjs
       - working-directory: plugin
         run: npm ci
       - working-directory: plugin

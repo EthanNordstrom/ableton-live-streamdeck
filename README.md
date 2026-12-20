@@ -47,6 +47,7 @@ What makes it nice to use:
 - **Live feedback.** Play, Record, Metronome, Loop, Mute, Solo and Arm keys light up to match Live.
 - **Two drops?** If you have two locators called *Drop*, each press goes to the next one along.
 - **Installs itself.** The plugin copies its Ableton script into your User Library, so there are no folders to find.
+- **Tells you about updates.** Once a day it checks this repo's latest release. When there's a newer version, every settings panel shows an *Update available* banner with a Download button.
 
 <img src="docs/images/settings.png" alt="Settings panels for Load Plugin, Mute and Quantize" width="900">
 
@@ -125,16 +126,21 @@ npm ci
 npm run pack          # creates dist/com.streamdecklive.ableton.streamDeckPlugin
 cd ..
 python -m unittest discover -s tests -v   # Remote Script tests (fake Live)
+node --test tests/updates.test.mjs        # update checker tests
 node tests/e2e_plugin.mjs                 # plugin + script end-to-end test
 ```
 
 ```
 remote-script/StreamDeckLive/   Ableton Remote Script (Python, runs inside Live)
-plugin/src/                     Stream Deck plugin (plugin.js, installer.js)
+plugin/src/                     Stream Deck plugin (plugin.js, installer.js, updates.js)
 plugin/com.streamdecklive.ableton.sdPlugin/   manifest, icons, settings panels
 tests/                          fake Live API, unit tests, end-to-end test
 tools/icons.py                  vector icon set; renders every key image
 ```
+
+## Updating
+
+When a new version is out, any key's settings panel shows **Update available**. Click **Download**, then double-click the downloaded file. Your keys and settings stay as they are. Restart Ableton afterwards so it picks up the updated script.
 
 ## Uninstall
 

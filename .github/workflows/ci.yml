@@ -23,6 +23,8 @@ jobs:
           cache-dependency-path: plugin/package-lock.json
       - name: Remote Script tests
         run: python -m unittest discover -s tests -v
+      - name: Update checker tests
+        run: node --test tests/updates.test.mjs
       - name: Install plugin dependencies
         working-directory: plugin
         run: npm ci

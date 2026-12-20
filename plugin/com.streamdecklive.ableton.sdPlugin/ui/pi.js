@@ -68,6 +68,24 @@
 		};
 	}
 
+	function renderUpdate(update) {
+		let banner = document.getElementById("update");
+		if (!update || !update.available) {
+			if (banner) banner.remove();
+			return;
+		}
+		if (!banner) {
+			banner = document.createElement("div");
+			banner.id = "update";
+			banner.className = "update";
+			document.body.insertBefore(banner, document.body.firstChild);
+		}
+		banner.innerHTML = "<span><b>Update available:</b> " + escapeHtml(update.latest) +
+			' <span class="muted">(you have ' + escapeHtml(String(update.current || "").replace(/\.0$/, "")) + ")</span></span>" +
+			'<button id="getUpdate">Download</button>';
+		document.getElementById("getUpdate").onclick = () => send("sendToPlugin", { event: "openUpdate" });
+	}
+
 	function escapeHtml(s) {
 		return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 	}
@@ -100,7 +118,10 @@
 				fillFields();
 			} else if (msg.event === "sendToPropertyInspector") {
 				const p = msg.payload || {};
-				if (p.event === "status") renderStatus(p);
+				if (p.event === "status") {
+					renderStatus(p);
+					renderUpdate(p.update);
+				}
 				if (p.event === "list") {
 					const dl = document.querySelector('datalist[data-list="' + p.what + '"]');
 					if (dl) dl.innerHTML = (p.items || []).map((n) => '<option value="' + escapeHtml(n) + '">').join("");

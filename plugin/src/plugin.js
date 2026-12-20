@@ -8,12 +8,14 @@
 
 import streamDeck, { SingletonAction } from "@elgato/streamdeck";
 import { installAbletonScript, currentToken } from "./installer.js";
+import { createUpdateChecker, safeReleaseUrl } from "./updates.js";
 
 const BASE = "http://127.0.0.1:19877";
 const POLL_MS = 500;
 const UUID_PREFIX = "com.streamdecklive.ableton.";
 
 let install = { done: false, installedTo: [], errors: [], token: "" };
+const updates = createUpdateChecker({ logger: streamDeck.logger });
 const installing = installAbletonScript(streamDeck.logger).then((r) => (install = r));
 
 /** Send one command to Live. Never throws. */
@@ -168,7 +170,14 @@ class LiveAction extends SingletonAction {
 				connected: ping.ok,
 				reachable: ping.reachable,
 				install: { installedTo: install.installedTo, errors: install.errors },
+				update: {
+					available: updates.state.available,
+					latest: updates.state.latest,
+					current: updates.state.current,
+				},
 			});
+		} else if (msg.event === "openUpdate") {
+			await streamDeck.system.openUrl(safeReleaseUrl(updates.state.url));
 		} else if (msg.event === "getList" && ["plugins", "tracks", "locators"].includes(msg.what)) {
 			const res = await live("list", { what: msg.what });
 			await streamDeck.ui.sendToPropertyInspector({
@@ -242,3 +251,4 @@ const poller = {
 setInterval(() => poller.tick(), POLL_MS);
 
 streamDeck.connect();
+updates.start();

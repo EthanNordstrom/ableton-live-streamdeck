@@ -9,6 +9,8 @@
 - The plugin writes to exactly one place: `<Ableton User Library>/Remote Scripts/StreamDeckLive/`. It copies only `.py` files, plus `token.txt`.
 - The settings panels load nothing from the internet. They have a strict Content-Security-Policy, and every name shown in them is escaped.
 
+- **Update check:** once a day the plugin makes one anonymous request to `api.github.com` for this repository's latest release. It sends nothing about you or your projects. The Download button only ever opens this repository's Releases page.
+
 Anything else running on your computer as you could still read `token.txt`. That's true of any local app, and it's the same trust you already give Ableton itself.
 
 ## Reporting a problem
