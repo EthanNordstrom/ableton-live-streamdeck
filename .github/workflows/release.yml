@@ -1,7 +1,11 @@
 name: Release
 
-# Push a tag like v2.0.1 to build the plugin and publish it as a GitHub release.
+# Publish a release on GitHub (Releases → Draft a new release → tag v2.0.0),
+# or push a tag like v2.0.1. This builds and tests the plugin, then attaches
+# the .streamDeckPlugin file to the release.
 on:
+  release:
+    types: [published]
   push:
     tags: ["v*"]
 
@@ -13,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -31,6 +37,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.streamDeckPlugin --clobber
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" dist/*.streamDeckPlugin \
             --title "$GITHUB_REF_NAME" \
             --notes "Double-click **com.streamdecklive.ableton.streamDeckPlugin** to install, then choose **StreamDeckLive** as a Control Surface in Ableton (Options → Settings → Link, Tempo & MIDI). See the [README](https://github.com/${GITHUB_REPOSITORY}#install) for details."
