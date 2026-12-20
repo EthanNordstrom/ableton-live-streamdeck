@@ -12,6 +12,11 @@ on:
 permissions:
   contents: write
 
+# Publishing from the website also creates the tag; run once per tag.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
