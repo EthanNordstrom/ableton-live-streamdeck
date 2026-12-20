@@ -38,8 +38,10 @@ Commands (all GET):
               /rescan
 """
 
+import hmac
 import json
 import os
+import select
 import socket
 import time
 
@@ -56,9 +58,11 @@ from _Framework.ControlSurface import ControlSurface
 HOST = "127.0.0.1"   # only this computer can talk to the script
 PORT = 19877         # if you change it, change BASE in the plugin as well
 MAX_BROWSER_ITEMS = 20000  # safety cap when searching the browser
+SEARCH_SECONDS = 1.5       # never freeze Live longer than this on one search
+LIST_CACHE_SECONDS = 120   # how long the plugin list for suggestions is reused
 # ----------------------------------------------------------------------------
 
-VERSION = "2.0.0"
+VERSION = "2.0.3"
 TOKEN_HEADER = "x-streamdecklive-token"
 TOKEN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "token.txt")
 REQUEST_TIMEOUT = 2.0
@@ -113,12 +117,7 @@ def _ensure_token():
 
 
 def _constant_time_equals(a, b):
-    if len(a) != len(b):
-        return False
-    result = 0
-    for x, y in zip(a.encode("utf-8"), b.encode("utf-8")):
-        result |= x ^ y
-    return result == 0
+    return hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
 
 
 def parse_request(data):
@@ -142,6 +141,10 @@ class StreamDeckLive(ControlSurface):
         ControlSurface.__init__(self, c_instance)
         self._server = None
         self._pending = []        # [socket, bytes received, time accepted]
+        self._outgoing = []       # [socket, bytes left to send, time queued]
+        self._last_poll_error = 0.0
+        self._last_token_read = 0.0
+        self._plugin_names_cache = None  # (time, names) for /list?what=plugins
         self._item_cache = {}     # normalized search -> BrowserItem
         self._token = _ensure_token()
         self._commands = {
@@ -212,66 +215,102 @@ class StreamDeckLive(ControlSurface):
             self.show_message("StreamDeckLive: port %d is busy. Is Live open twice?" % PORT)
 
     def disconnect(self):
-        for conn, _, _ in self._pending:
-            try:
-                conn.close()
-            except Exception:
-                pass
+        for conn in [e[0] for e in self._pending] + [e[0] for e in self._outgoing]:
+            self._close(conn)
         self._pending = []
+        self._outgoing = []
         if self._server is not None:
-            try:
-                self._server.close()
-            except Exception:
-                pass
+            self._close(self._server)
             self._server = None
         ControlSurface.disconnect(self)
+
+    @staticmethod
+    def _close(sock):
+        try:
+            sock.close()
+        except Exception:
+            pass
 
     def update_display(self):
         ControlSurface.update_display(self)
         try:
             self._poll()
         except Exception as e:
-            self.log_message("StreamDeckLive poll error: %r" % (e,))
+            # Don't flood Live's log if something keeps failing every tick.
+            now = time.time()
+            if now - self._last_poll_error > 10:
+                self._last_poll_error = now
+                self.log_message("StreamDeckLive poll error: %r" % (e,))
 
     def _poll(self):
+        """One non-blocking pass: accept, read, answer, flush. Never waits."""
         if self._server is None:
             return
-        while len(self._pending) < MAX_CONNECTIONS:
-            try:
-                conn, _ = self._server.accept()
-            except (socket.error, OSError):
-                break
-            conn.setblocking(False)
-            self._pending.append([conn, b"", time.time()])
+        readers = [self._server] + [e[0] for e in self._pending]
+        writers = [e[0] for e in self._outgoing]
+        readable, writable, _ = select.select(readers, writers, [], 0)
+        if not readable and not writable and not self._pending and not self._outgoing:
+            return  # the common case: nothing to do, costs one select() call
 
+        if self._server in readable:
+            while len(self._pending) + len(self._outgoing) < MAX_CONNECTIONS:
+                try:
+                    conn, _ = self._server.accept()
+                except (socket.error, OSError):
+                    break
+                conn.setblocking(False)
+                self._pending.append([conn, b"", time.time()])
+
+        now = time.time()
         still_pending = []
         for entry in self._pending:
             conn, data, started = entry
-            try:
-                chunk = conn.recv(4096)
-                if not chunk:
-                    conn.close()
+            if conn in readable:
+                try:
+                    chunk = conn.recv(4096)
+                except (socket.error, OSError):
+                    chunk = None
+                if not chunk:  # closed by the client, or an error
+                    self._close(conn)
                     continue
                 data += chunk
                 entry[1] = data
-            except (socket.error, OSError) as e:
-                if getattr(e, "errno", None) not in (11, 35, 10035) and not isinstance(e, BlockingIOError):
-                    conn.close()
-                    continue
-
             if b"\r\n\r\n" in data or b"\n\n" in data:
                 self._answer(conn, data)
-            elif len(data) > MAX_REQUEST_BYTES or time.time() - started > REQUEST_TIMEOUT:
-                conn.close()
+            elif len(data) > MAX_REQUEST_BYTES or now - started > REQUEST_TIMEOUT:
+                self._close(conn)
             else:
                 still_pending.append(entry)
         self._pending = still_pending
+        self._flush(writable)
+
+    def _flush(self, writable=None):
+        """Send queued responses without blocking; drop clients that stall."""
+        now = time.time()
+        still = []
+        for entry in self._outgoing:
+            conn, data, started = entry
+            if writable is None or conn in writable:
+                try:
+                    sent = conn.send(data)
+                    data = data[sent:]
+                    entry[1] = data
+                except (BlockingIOError, InterruptedError):
+                    pass
+                except (socket.error, OSError):
+                    data = b""
+            if data and now - started < REQUEST_TIMEOUT:
+                still.append(entry)
+            else:
+                self._close(conn)
+        self._outgoing = still
 
     def _answer(self, conn, data):
         try:
             status, body, ctype = self.handle_request(data)
         except Exception as e:
-            status, body, ctype = 500, "error: %r" % (e,), "text/plain"
+            self.log_message("StreamDeckLive request error: %r" % (e,))
+            status, body, ctype = 500, "internal error", "text/plain"
         reason = {200: "OK", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden",
                   404: "Not Found", 405: "Method Not Allowed", 409: "Conflict",
                   500: "Internal Server Error"}.get(status, "OK")
@@ -284,16 +323,8 @@ class StreamDeckLive(ControlSurface):
             "X-Content-Type-Options: nosniff\r\n"
             "Connection: close\r\n\r\n" % (status, reason, ctype, len(payload))
         ).encode("latin-1")
-        try:
-            conn.setblocking(True)
-            conn.settimeout(0.5)
-            conn.sendall(head + payload)
-        except Exception:
-            pass
-        try:
-            conn.close()
-        except Exception:
-            pass
+        self._outgoing.append([conn, head + payload, time.time()])
+        self._flush()  # usually sends everything straight away
 
     def handle_request(self, data):
         """Check a raw request and run it. Returns (status, body, content type)."""
@@ -317,6 +348,11 @@ class StreamDeckLive(ControlSurface):
         if self._token and _constant_time_equals(given, self._token):
             return True
         # The plugin may have written a new token.txt since Live started.
+        # Re-read at most once a second so wrong guesses can't hammer the disk.
+        now = time.time()
+        if now - self._last_token_read < 1.0:
+            return False
+        self._last_token_read = now
         fresh = _read_token()
         if fresh and fresh != self._token:
             self._token = fresh
@@ -344,7 +380,7 @@ class StreamDeckLive(ControlSurface):
         except Exception as e:
             self.log_message("StreamDeckLive %s failed: %r" % (name, e))
             self.show_message("StreamDeckLive: %s failed" % name)
-            return 500, "%s failed: %r" % (name, e)
+            return 500, "%s failed, see Live's Log.txt" % name
         if name not in self._quiet:
             self.show_message(message)
         return 200, message
@@ -630,6 +666,7 @@ class StreamDeckLive(ControlSurface):
     # ---------------------------------------------------------- devices --
     def _cmd_rescan(self, query):
         self._item_cache = {}
+        self._plugin_names_cache = None
         return "Plugin list cleared, will search again"
 
     def _cmd_load(self, query):
@@ -659,6 +696,7 @@ class StreamDeckLive(ControlSurface):
         An exact name beats a partial one, VST3 beats VST2 and shorter names
         beat longer ones ('Pro-Q 3' should not pick 'Pro-Q 3 (Mono)').
         """
+        deadline = time.time() + SEARCH_SECONDS
         for attr in ("plugins", "audio_effects", "instruments", "midi_effects", "user_library"):
             root = getattr(browser, attr, None)
             if root is None:
@@ -670,7 +708,7 @@ class StreamDeckLive(ControlSurface):
             while stack:
                 node, path = stack.pop()
                 visited += 1
-                if visited > MAX_BROWSER_ITEMS:
+                if visited > MAX_BROWSER_ITEMS or (visited % 200 == 0 and time.time() > deadline):
                     self.log_message("StreamDeckLive: stopped searching %s after %d items" % (attr, visited))
                     break
                 name = _normalize(node.name)
@@ -787,7 +825,11 @@ class StreamDeckLive(ControlSurface):
         return "\n".join(unique)
 
     def _plugin_names(self):
+        cached = self._plugin_names_cache
+        if cached is not None and time.time() - cached[0] < LIST_CACHE_SECONDS:
+            return cached[1]
         browser = Live.Application.get_application().browser
+        deadline = time.time() + SEARCH_SECONDS
         names = []
         for attr in ("plugins", "audio_effects", "instruments", "midi_effects"):
             root = getattr(browser, attr, None)
@@ -796,6 +838,8 @@ class StreamDeckLive(ControlSurface):
             stack = list(root.children)
             visited = 0
             while stack and visited < MAX_BROWSER_ITEMS:
+                if visited % 200 == 0 and time.time() > deadline:
+                    break
                 node = stack.pop()
                 visited += 1
                 if node.is_loadable:
@@ -807,4 +851,6 @@ class StreamDeckLive(ControlSurface):
                         stack.extend(node.children)
                     except Exception:
                         pass
-        return sorted(set(names), key=lambda n: n.lower())
+        names = sorted(set(names), key=lambda n: n.lower())
+        self._plugin_names_cache = (time.time(), names)
+        return names

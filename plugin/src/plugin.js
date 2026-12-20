@@ -13,6 +13,9 @@ import { createUpdateChecker, safeReleaseUrl } from "./updates.js";
 const BASE = "http://127.0.0.1:19877";
 const POLL_MS = 500;
 const UUID_PREFIX = "com.streamdecklive.ableton.";
+const MAX_PARAM_LENGTH = 200;
+// Loading a plugin can take Live a few seconds the first time; everything else is instant.
+const SLOW_COMMANDS = new Set(["load", "list"]);
 
 let install = { done: false, installedTo: [], errors: [], token: "" };
 const updates = createUpdateChecker({ logger: streamDeck.logger });
@@ -24,14 +27,15 @@ async function live(command, params = {}, retry = true) {
 	const query = new URLSearchParams();
 	for (const [k, v] of Object.entries(params)) {
 		for (const one of Array.isArray(v) ? v : [v]) {
-			if (one !== undefined && one !== null && `${one}`.trim() !== "") query.append(k, `${one}`.trim());
+			const value = one === undefined || one === null ? "" : `${one}`.trim().slice(0, MAX_PARAM_LENGTH);
+			if (value) query.append(k, value);
 		}
 	}
 	const qs = query.toString();
 	try {
 		const res = await fetch(`${BASE}/${command}${qs ? "?" + qs : ""}`, {
 			headers: { "X-StreamDeckLive-Token": install.token },
-			signal: AbortSignal.timeout(2500),
+			signal: AbortSignal.timeout(SLOW_COMMANDS.has(command) ? 10000 : 2500),
 		});
 		const text = await res.text();
 		if (res.status === 401 && retry) {
@@ -198,9 +202,11 @@ for (const h of handlers) streamDeck.actions.registerAction(h);
  */
 const poller = {
 	busy: false,
-	async tick() {
+	idleUntil: 0, // back off while Ableton is closed
+	async tick(force = false) {
 		const lit = handlers.filter((h) => h.lit && h.settings.size > 0);
 		if (lit.length === 0 || this.busy) return;
+		if (!force && Date.now() < this.idleUntil) return;
 		this.busy = true;
 		try {
 			const names = new Set();
@@ -214,6 +220,7 @@ const poller = {
 				}
 			}
 			const res = await live("state", { t: [...names], selected: selected ? "1" : undefined });
+			this.idleUntil = res.reachable ? 0 : Date.now() + 3000;
 			let state = null;
 			if (res.ok) {
 				try {
@@ -245,7 +252,7 @@ const poller = {
 		}
 	},
 	kick() {
-		setTimeout(() => this.tick(), 60);
+		setTimeout(() => this.tick(true), 60);
 	},
 };
 setInterval(() => poller.tick(), POLL_MS);

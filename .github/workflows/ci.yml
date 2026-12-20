@@ -28,6 +28,9 @@ jobs:
       - name: Install plugin dependencies
         working-directory: plugin
         run: npm ci
+      - name: Check shipped dependencies for known vulnerabilities
+        working-directory: plugin
+        run: npm audit --omit=dev --audit-level=moderate
       - name: Build, validate and pack the plugin
         working-directory: plugin
         run: npm run pack

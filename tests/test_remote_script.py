@@ -152,6 +152,81 @@ class ServerTests(Base):
         s.close()
 
 
+class RobustnessTests(Base):
+    def test_large_response_is_sent_without_blocking(self):
+        # A huge plugin list must still arrive in full, over several ticks.
+        names = ["Plugin %05d" % i for i in range(15000)]
+        self.app.browser.plugins.children = [Live.Item(n) for n in names]
+        s = socket.create_connection(("127.0.0.1", 19877))
+        s.sendall(request("/list?what=plugins"))
+        s.setblocking(False)
+        received = b""
+        for _ in range(400):
+            start = time.time()
+            self.sd.update_display()
+            self.assertLess(time.time() - start, 0.5)
+            try:
+                chunk = s.recv(1 << 20)
+                if not chunk:
+                    break
+                received += chunk
+            except BlockingIOError:
+                time.sleep(0.005)
+        s.close()
+        body = received.split(b"\r\n\r\n", 1)[1].decode()
+        self.assertIn("Plugin 14999", body)
+        self.assertEqual(self.sd._outgoing, [])
+
+    def test_stalled_reader_is_dropped(self):
+        s = socket.create_connection(("127.0.0.1", 19877))
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+        self.app.browser.plugins.children = [Live.Item("P%06d" % i) for i in range(60000)]
+        s.sendall(request("/list?what=plugins"))
+        for _ in range(5):
+            self.sd.update_display()
+            time.sleep(0.01)
+        for entry in self.sd._outgoing:
+            entry[2] -= 10  # pretend the client has been stuck for a while
+        self.sd.update_display()
+        self.assertEqual(self.sd._outgoing, [])
+        s.close()
+
+    def test_wrong_tokens_dont_hammer_the_disk(self):
+        reads = []
+        original = script._read_token
+        script._read_token = lambda: reads.append(1) or TOKEN
+        try:
+            for _ in range(50):
+                self.sd.handle_request(request("/play", token="x" * 48))
+        finally:
+            script._read_token = original
+        self.assertLessEqual(len(reads), 1)
+
+    def test_search_has_a_time_limit(self):
+        original = script.SEARCH_SECONDS
+        script.SEARCH_SECONDS = 0.0
+        try:
+            self.app.browser.user_library.children = [Live.Item("x%05d" % i) for i in range(5000)]
+            start = time.time()
+            self.assertEqual(self.run_cmd("/load?name=nothing-matches")[0], 409)
+            self.assertLess(time.time() - start, 0.5)
+        finally:
+            script.SEARCH_SECONDS = original
+
+    def test_plugin_list_is_cached_until_rescan(self):
+        first = self.run_cmd("/list?what=plugins")[1]
+        self.app.browser.plugins.children = []
+        self.assertEqual(self.run_cmd("/list?what=plugins")[1], first)
+        self.run_cmd("/rescan")
+        self.assertNotEqual(self.run_cmd("/list?what=plugins")[1], first)
+
+    def test_internal_errors_dont_leak_details(self):
+        self.song.start_playing = None  # make /play blow up
+        status, body = self.run_cmd("/play")
+        self.assertEqual(status, 500)
+        self.assertNotIn("NoneType", body)
+
+
 class TransportTests(Base):
     def test_play_pause_stop(self):
         self.assertEqual(self.run_cmd("/play"), (200, "Play"))
