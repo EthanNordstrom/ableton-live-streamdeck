@@ -116,7 +116,7 @@ The script accepts requests only from your own computer, and only when they carr
 
 ## Build from source
 
-Needs Node.js 20+ and Python 3.
+Needs Node.js 20+ and Python 3. To redraw the icons: `pip install cairosvg pillow` then `python tools/icons.py plugin/com.streamdecklive.ableton.sdPlugin docs/images/keys.png`.
 
 ```bash
 git clone https://github.com/EthanNordstrom/ableton-live-streamdeck.git
@@ -133,7 +133,7 @@ remote-script/StreamDeckLive/   Ableton Remote Script (Python, runs inside Live)
 plugin/src/                     Stream Deck plugin (plugin.js, installer.js)
 plugin/com.streamdecklive.ableton.sdPlugin/   manifest, icons, settings panels
 tests/                          fake Live API, unit tests, end-to-end test
-tools/icons.py                  regenerates the key icons
+tools/icons.py                  vector icon set; renders every key image
 ```
 
 ## Uninstall
