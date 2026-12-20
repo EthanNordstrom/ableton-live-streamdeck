@@ -1,0 +1,555 @@
+{
+  "Name": "Ableton Live Control",
+  "Version": "2.0.0.0",
+  "Author": "StreamDeckLive contributors",
+  "Actions": [
+    {
+      "Name": "Play",
+      "UUID": "com.streamdecklive.ableton.play",
+      "Icon": "imgs/actions/play/icon",
+      "Tooltip": "Start playback from the start marker. Lights up while Live is playing.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/play/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/play/key-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "Name": "Stop",
+      "UUID": "com.streamdecklive.ableton.stop",
+      "Icon": "imgs/actions/stop/icon",
+      "Tooltip": "Stop playback.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/stop/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Play / Pause",
+      "UUID": "com.streamdecklive.ableton.playpause",
+      "Icon": "imgs/actions/playpause/icon",
+      "Tooltip": "Pause, then carry on from the same spot. Lights up while playing.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/playpause/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/playpause/key-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "Name": "Record",
+      "UUID": "com.streamdecklive.ableton.record",
+      "Icon": "imgs/actions/record/icon",
+      "Tooltip": "Arrangement record on/off. Lights up while recording.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/record/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/record/key-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "Name": "Metronome",
+      "UUID": "com.streamdecklive.ableton.metronome",
+      "Icon": "imgs/actions/metronome/icon",
+      "Tooltip": "Metronome on/off. Lights up while on.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/metronome/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/metronome/key-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "Name": "Loop",
+      "UUID": "com.streamdecklive.ableton.loop",
+      "Icon": "imgs/actions/loop/icon",
+      "Tooltip": "Arrangement loop on/off. Lights up while on.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/loop/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/loop/key-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "Name": "Tempo",
+      "UUID": "com.streamdecklive.ableton.tempo",
+      "Icon": "imgs/actions/tempo/icon",
+      "Tooltip": "Set the tempo (e.g. 174) or nudge it up or down.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/tempo/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/tempo.html"
+    },
+    {
+      "Name": "Tap Tempo",
+      "UUID": "com.streamdecklive.ableton.tap-tempo",
+      "Icon": "imgs/actions/tap-tempo/icon",
+      "Tooltip": "Tap to set the tempo.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/tap-tempo/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Undo",
+      "UUID": "com.streamdecklive.ableton.undo",
+      "Icon": "imgs/actions/undo/icon",
+      "Tooltip": "Undo the last change in Live.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/undo/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Redo",
+      "UUID": "com.streamdecklive.ableton.redo",
+      "Icon": "imgs/actions/redo/icon",
+      "Tooltip": "Redo the last undone change.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/redo/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Capture MIDI",
+      "UUID": "com.streamdecklive.ableton.capture-midi",
+      "Icon": "imgs/actions/capture-midi/icon",
+      "Tooltip": "Turn what you just played into a clip, even if you weren't recording.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/capture-midi/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Duplicate Track",
+      "UUID": "com.streamdecklive.ableton.duplicate-track",
+      "Icon": "imgs/actions/duplicate-track/icon",
+      "Tooltip": "Duplicate the selected track.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/duplicate-track/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "New MIDI Track",
+      "UUID": "com.streamdecklive.ableton.midi-track",
+      "Icon": "imgs/actions/midi-track/icon",
+      "Tooltip": "Add a MIDI track to the right of the selected track.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/midi-track/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "New Audio Track",
+      "UUID": "com.streamdecklive.ableton.audio-track",
+      "Icon": "imgs/actions/audio-track/icon",
+      "Tooltip": "Add an audio track to the right of the selected track.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/audio-track/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Mute Track / Group",
+      "UUID": "com.streamdecklive.ableton.mute",
+      "Icon": "imgs/actions/mute/icon",
+      "Tooltip": "Mute or unmute a track or group by name, or the selected track. Lights up while muted.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/mute/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/mute/key-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/track.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "Name": "Solo Track / Group",
+      "UUID": "com.streamdecklive.ableton.solo",
+      "Icon": "imgs/actions/solo/icon",
+      "Tooltip": "Solo or unsolo a track or group by name, or the selected track. Lights up while soloed.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/solo/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/solo/key-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/track.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "Name": "Arm Track",
+      "UUID": "com.streamdecklive.ableton.arm",
+      "Icon": "imgs/actions/arm/icon",
+      "Tooltip": "Arm or disarm a track for recording, by name or the selected track. Lights up while armed.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/arm/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        },
+        {
+          "Image": "imgs/actions/arm/key-on",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/track.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "Name": "Unsolo All",
+      "UUID": "com.streamdecklive.ableton.unsolo-all",
+      "Icon": "imgs/actions/unsolo-all/icon",
+      "Tooltip": "Clear every solo.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/unsolo-all/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Duplicate Clip",
+      "UUID": "com.streamdecklive.ableton.duplicate-clip",
+      "Icon": "imgs/actions/duplicate-clip/icon",
+      "Tooltip": "Duplicate the selected Session View clip into the slot below.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/duplicate-clip/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "New MIDI Clip",
+      "UUID": "com.streamdecklive.ableton.create-midi-clip",
+      "Icon": "imgs/actions/create-midi-clip/icon",
+      "Tooltip": "Create an empty MIDI clip in the selected slot (or at the playhead in Arrangement).",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/create-midi-clip/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/clip.html"
+    },
+    {
+      "Name": "Delete Clip",
+      "UUID": "com.streamdecklive.ableton.delete-clip",
+      "Icon": "imgs/actions/delete-clip/icon",
+      "Tooltip": "Delete the selected clip. Undo brings it back.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/delete-clip/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Quantize Clip",
+      "UUID": "com.streamdecklive.ableton.quantize",
+      "Icon": "imgs/actions/quantize/icon",
+      "Tooltip": "Quantize the selected clip to a grid, e.g. 1/16.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/quantize/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/quantize.html"
+    },
+    {
+      "Name": "Double Loop",
+      "UUID": "com.streamdecklive.ableton.double-loop",
+      "Icon": "imgs/actions/double-loop/icon",
+      "Tooltip": "Double the selected MIDI clip's loop and copy its notes.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/double-loop/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Load Plugin",
+      "UUID": "com.streamdecklive.ableton.load-plugin",
+      "Icon": "imgs/actions/load-plugin/icon",
+      "Tooltip": "Put a plugin, Live device or saved rack on the selected track, e.g. Pro-Q 3.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/load-plugin/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/plugin.html"
+    },
+    {
+      "Name": "Go To Locator",
+      "UUID": "com.streamdecklive.ableton.locator",
+      "Icon": "imgs/actions/locator/icon",
+      "Tooltip": "Jump to a locator by name, e.g. Drop. With two Drops, each press goes to the next one.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/locator/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/locator.html"
+    },
+    {
+      "Name": "Next Locator",
+      "UUID": "com.streamdecklive.ableton.next-locator",
+      "Icon": "imgs/actions/next-locator/icon",
+      "Tooltip": "Jump to the next locator.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/next-locator/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Previous Locator",
+      "UUID": "com.streamdecklive.ableton.prev-locator",
+      "Icon": "imgs/actions/prev-locator/icon",
+      "Tooltip": "Jump to the previous locator.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/prev-locator/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    },
+    {
+      "Name": "Add Locator",
+      "UUID": "com.streamdecklive.ableton.add-locator",
+      "Icon": "imgs/actions/add-locator/icon",
+      "Tooltip": "Add a locator at the playhead (or remove the one that's there).",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/add-locator/key",
+          "TitleAlignment": "bottom",
+          "FontSize": 11
+        }
+      ],
+      "PropertyInspectorPath": "ui/info.html"
+    }
+  ],
+  "Category": "Ableton Live Control",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "CodePath": "bin/plugin.js",
+  "Description": "Control Ableton Live 11/12 from your Stream Deck: transport, tempo, tracks, clips, quantize, mute/solo groups, locators and one-press plugin loading (Pro-Q 3 or anything else). Installs its Ableton script automatically.",
+  "Icon": "imgs/plugin/marketplace",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "disabled"
+  },
+  "UUID": "com.streamdecklive.ableton"
+}

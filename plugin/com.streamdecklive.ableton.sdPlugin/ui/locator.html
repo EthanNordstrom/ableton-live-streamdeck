@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://127.0.0.1:* ws://localhost:*"><link rel="stylesheet" href="pi.css"><script src="pi.js"></script></head>
+<body>
+  <div class="row"><label for="l">Locator name</label>
+    <input id="l" data-setting="locatorName" list="locators" placeholder="e.g. Drop" spellcheck="false"></div>
+  <datalist id="locators" data-list="locators"></datalist>
+  <div class="hint">If two locators share the name (two Drops), each press jumps to the next one.</div>
+  <div id="status" class="status">Checking Ableton…</div>
+</body>
+</html>

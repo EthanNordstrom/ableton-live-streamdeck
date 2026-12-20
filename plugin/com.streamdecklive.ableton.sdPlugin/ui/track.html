@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://127.0.0.1:* ws://localhost:*"><link rel="stylesheet" href="pi.css"><script src="pi.js"></script></head>
+<body>
+  <div class="row"><label for="t">Track or group</label>
+    <input id="t" data-setting="trackName" list="tracks" placeholder="Selected track" spellcheck="false"></div>
+  <datalist id="tracks" data-list="tracks"></datalist>
+  <div class="hint">e.g. Drums, Sidechain or Reese. Leave it empty to use whichever track is selected.</div>
+  <div class="row"><label for="m">On press</label>
+    <select id="m" data-setting="mode" data-default="toggle">
+      <option value="toggle">Toggle on/off</option>
+      <option value="on">Always turn on</option>
+      <option value="off">Always turn off</option>
+    </select></div>
+  <div id="status" class="status">Checking Ableton…</div>
+</body>
+</html>

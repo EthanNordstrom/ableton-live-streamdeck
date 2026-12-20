@@ -1,0 +1,18 @@
+:root { color-scheme: dark; }
+body { margin: 0; padding: 8px 10px 14px; background: #2d2d2d; color: #d8d8d8;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 9pt; }
+.row { display: flex; align-items: center; margin: 6px 0; }
+.row label { flex: 0 0 96px; color: #9a9a9a; }
+.row input, .row select { flex: 1; min-width: 0; background: #3d3d3d; color: #e8e8e8; border: 1px solid #4a4a4a;
+  border-radius: 3px; padding: 4px 6px; font: inherit; }
+.row input:focus, .row select:focus { outline: none; border-color: #ffa600; }
+.hint { margin: 2px 0 8px 96px; color: #8a8a8a; line-height: 1.35; }
+.status { margin-top: 12px; padding: 8px; border-radius: 4px; background: #262626; line-height: 1.45; }
+.status.ok b { color: #5fd08a; }
+.status.bad b { color: #ff8a65; }
+.status ol { margin: 4px 0 0 16px; padding: 0; }
+.status .path { color: #8a8a8a; word-break: break-all; font-size: 8pt; margin-top: 4px; }
+button { margin-top: 6px; background: #3d3d3d; color: #e8e8e8; border: 1px solid #555; border-radius: 3px;
+  padding: 3px 10px; font: inherit; cursor: pointer; }
+button:hover { border-color: #ffa600; }
+.status button { display: block; }

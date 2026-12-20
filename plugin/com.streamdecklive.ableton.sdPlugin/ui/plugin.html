@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://127.0.0.1:* ws://localhost:*"><link rel="stylesheet" href="pi.css"><script src="pi.js"></script></head>
+<body>
+  <div class="row"><label for="p">Plugin name</label>
+    <input id="p" data-setting="pluginName" list="plugins" placeholder="e.g. Pro-Q 3" spellcheck="false"></div>
+  <datalist id="plugins" data-list="plugins"></datalist>
+  <div class="hint">Start typing to pick from your plugins. Part of the name is fine (Pro-Q 3, Serum, EQ Eight, or a rack you saved). It goes on the selected track.</div>
+  <div id="status" class="status">Checking Ableton…</div>
+</body>
+</html>

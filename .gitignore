@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.streamDeckPlugin
+__pycache__/
+*.pyc
+token.txt
+logs/
+*.log
+.DS_Store
+Thumbs.db
+# build output
+plugin/com.streamdecklive.ableton.sdPlugin/bin/
+plugin/com.streamdecklive.ableton.sdPlugin/ableton/

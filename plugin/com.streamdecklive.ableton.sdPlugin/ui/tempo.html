@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://127.0.0.1:* ws://localhost:*"><link rel="stylesheet" href="pi.css"><script src="pi.js"></script></head>
+<body>
+  <div class="row"><label for="tm">On press</label>
+    <select id="tm" data-setting="tempoMode" data-default="set">
+      <option value="set">Set tempo to</option>
+      <option value="up">Nudge up by</option>
+      <option value="down">Nudge down by</option>
+    </select></div>
+  <div class="row" data-show-when="tempoMode=set"><label for="b">BPM</label>
+    <input id="b" data-setting="bpm" data-default="174" inputmode="decimal" placeholder="174"></div>
+  <div class="row" data-show-when="tempoMode=up,down"><label for="st">Step (BPM)</label>
+    <input id="st" data-setting="step" data-default="1" inputmode="decimal" placeholder="1"></div>
+  <div class="hint">Tip: one key for 174, one for 87 (half time), and a pair of nudge keys.</div>
+  <div id="status" class="status">Checking Ableton…</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://127.0.0.1:* ws://localhost:*"><link rel="stylesheet" href="pi.css"><script src="pi.js"></script></head>
+<body>
+  <div class="row"><label for="g">Grid</label>
+    <select id="g" data-setting="grid" data-default="1/16">
+      <option value="1/4">1/4</option><option value="1/8">1/8</option><option value="1/8t">1/8 triplet</option>
+      <option value="1/8+1/8t">1/8 + triplet</option><option value="1/16">1/16</option><option value="1/16t">1/16 triplet</option>
+      <option value="1/16+1/16t">1/16 + triplet</option><option value="1/32">1/32</option>
+    </select></div>
+  <div class="row"><label for="a">Amount</label>
+    <select id="a" data-setting="amount" data-default="100">
+      <option value="100">100%</option><option value="75">75%</option><option value="50">50%</option><option value="25">25%</option>
+    </select></div>
+  <div class="hint">Quantizes the clip shown in Clip View (or the selected Session clip). Lower amounts keep some swing.</div>
+  <div id="status" class="status">Checking Ableton…</div>
+</body>
+</html>

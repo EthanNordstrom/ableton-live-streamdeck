@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://127.0.0.1:* ws://localhost:*"><link rel="stylesheet" href="pi.css"><script src="pi.js"></script></head>
+<body>
+  <div class="row"><label for="bars">Length</label>
+    <select id="bars" data-setting="bars" data-default="4">
+      <option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option>
+      <option value="8">8 bars</option><option value="16">16 bars</option><option value="32">32 bars</option>
+    </select></div>
+  <div class="hint">Select a MIDI track and an empty Session slot. In Arrangement View the clip goes at the playhead (Live 12).</div>
+  <div id="status" class="status">Checking Ableton…</div>
+</body>
+</html>
