@@ -1,0 +1,36 @@
+name: Release
+
+# Push a tag like v2.0.1 to build the plugin and publish it as a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: plugin/package-lock.json
+      - run: python -m unittest discover -s tests
+      - working-directory: plugin
+        run: npm ci
+      - working-directory: plugin
+        run: npm run pack   # version comes from manifest.json
+      - run: node tests/e2e_plugin.mjs
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.streamDeckPlugin \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Double-click **com.streamdecklive.ableton.streamDeckPlugin** to install, then choose **StreamDeckLive** as a Control Surface in Ableton (Options → Settings → Link, Tempo & MIDI). See the [README](https://github.com/${GITHUB_REPOSITORY}#install) for details."
